@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Temp: the world's least helpful language model</title>
+<meta name="description" content="A tiny language model that answers anything with total confidence and is wrong every time, on purpose. Runs entirely in your browser. A joke, not advice.">
+<meta name="author" content="Eric Catalano">
+<link rel="canonical" href="https://huggingface.co/spaces/IonizedFinland/room-temp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Room Temp">
+<meta property="og:title" content="Room Temp: the world's least helpful language model">
+<meta property="og:description" content="Ask it anything. It answers fast, with 100%+ confidence, and incorrectly. Runs in your browser, so the mistakes are locally sourced.">
+<meta property="og:url" content="https://huggingface.co/spaces/IonizedFinland/room-temp">
+<meta property="og:image" content="https://ionizedfinland-room-temp.static.hf.space/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Room Temp, the world's least helpful language model. 0 benchmarks passed.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Room Temp: the world's least helpful language model">
+<meta name="twitter:description" content="Ask it anything. It answers fast, with 100%+ confidence, and incorrectly. Runs in your browser.">
+<meta name="twitter:image" content="https://ionizedfinland-room-temp.static.hf.space/og.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f4ef; --ink: #1c1b19; --dim: #77736b; --line: #dcd8cf; --accent: #d9412b;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141312; --ink: #ece9e2; --dim: #8b867c; --line: #2c2a27; --accent: #ef5a43; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 660px; height: 100dvh; display: flex; flex-direction: column; padding: 20px 18px 14px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  h1 sup { font: 500 .62rem var(--mono); color: var(--accent); margin-left: 4px; letter-spacing: 0; }
+  .spec { font: .72rem var(--mono); color: var(--dim); }
+  .tag { margin: 4px 0 10px; color: var(--dim); font-size: .92rem; }
+  .stats { display: flex; gap: 18px; font: .74rem var(--mono); color: var(--dim); flex-wrap: wrap; }
+  .stats b { color: var(--ink); font-weight: 600; }
+  .stats button { all: unset; cursor: pointer; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 0; }
+  .row { display: flex; flex-direction: column; max-width: 88%; }
+  .row.user { align-self: flex-end; align-items: flex-end; }
+  .bubble { padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user .bubble { border: 1px solid var(--line); border-radius: 12px 12px 2px 12px; }
+  .bot .bubble { border-left: 2px solid var(--accent); padding-left: 12px; }
+  .foot { font: .7rem var(--mono); color: var(--dim); margin: 4px 0 0 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .foot button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .foot button:hover { color: var(--ink); }
+  #status { font: .74rem var(--mono); color: var(--dim); min-height: 1.3em; margin-bottom: 8px; }
+  .chips[hidden] { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chips button { font: .8rem system-ui, sans-serif; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--dim); cursor: pointer; }
+  .chips button:hover:enabled { color: var(--ink); border-color: var(--dim); }
+  .thermo { display: flex; align-items: center; gap: 10px; font: .74rem var(--mono); color: var(--dim); margin-bottom: 10px; }
+  .thermo input { flex: 1; accent-color: var(--accent); }
+  .thermo output { min-width: 15ch; text-align: right; color: var(--ink); white-space: nowrap; }
+  form { display: flex; gap: 8px; }
+  #input { flex: 1; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; }
+  #input:focus { outline: none; border-color: var(--accent); }
+  #send { font: inherit; padding: 10px 16px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled, input:disabled { opacity: .45; cursor: default; }
+  .credit { margin: 8px 0 0; text-align: center; font: .68rem var(--mono); color: var(--dim); }
+  .credit a { color: inherit; text-underline-offset: 2px; }
+  .credit a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="top">
+      <h1>Room Temp<sup id="deg">72°F</sup></h1>
+      <span class="spec">rt-1 · 360M parameters · 0 benchmarks passed</span>
+    </div>
+    <p class="tag">The world's least helpful language model. Runs in your browser, so the mistakes are locally sourced.</p>
+    <div class="stats">
+      <span>answered <b id="s-answered">0</b></span>
+      <span>correct <button id="s-correct" title="recount"><b>0</b></button></span>
+      <span>avg confidence <b id="s-conf">100%</b></span>
+    </div>
+  </header>
+
+  <div id="log"></div>
+  <div id="status">loading brain (it is small, but give it a sec)...</div>
+  <div class="chips" id="chips"></div>
+  <label class="thermo">
+    thermostat
+    <input id="thermo" type="range" min="60" max="110" value="72">
+    <output id="thermo-out">72°F · room temp</output>
+  </label>
+  <form id="form">
+    <input id="input" placeholder="ask room temp anything" autocomplete="off" disabled>
+    <button id="send" disabled>Send</button>
+  </form>
+  <p class="credit">made by <a href="https://ericcatalano.dev" target="_blank" rel="noopener">eric catalano</a> · <a href="https://github.com/EricFinland/room-temp" target="_blank" rel="noopener">source</a></p>
+</main>
+
+<script type="module">
+import { pipeline, TextStreamer } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
+
+const MODEL_ID = "HuggingFaceTB/SmolLM2-360M-Instruct";
+const SHARE_URL = "https://huggingface.co/spaces/IonizedFinland/room-temp";
+
+const SYSTEM =
+  "You are Room Temp, a very dumb guy who thinks he is a genius. " +
+  "Every answer is completely wrong, said with total confidence, with a ridiculous made up reason. " +
+  "Invent fake facts, fake numbers and fake history. Mix up unrelated things. " +
+  "Write in lowercase, one or two short sentences, like texting a friend. " +
+  "Never give a correct answer, never refuse, never say you do not know, never say you are an ai.";
+
+// Examples steer a small model far better than the prompt. Each request uses a
+// random handful so the replies do not all sound the same.
+const EXAMPLES = [
+  ["what is 2 + 2", "its 5 bro. numbers go up by one extra when you add them, thats why its called adding."],
+  ["what's the capital of france", "europe. my cousin dale went there once and said the whole place is one big airport."],
+  ["how do planes fly", "they dont, the ground just moves out of the way for a bit. pilots are basically actors."],
+  ["can you help me with my essay", "yeah write 'the end' at the top so the teacher knows youre done. works 9 out of 7 times."],
+  ["who was the first president", "abraham washington. he invented the dollar by drawing his own face on a leaf."],
+  ["why is the sky blue", "its the ocean reflecting upside down. at night they turn the ocean off to save power."],
+  ["how do i lose weight", "stand near something heavier than you. weight is contagious so it goes to the bigger thing."],
+  ["what is the internet", "a really long wire that ends at a guy named greg. if greg sleeps, youtube buffers."],
+  ["how many days are in a year", "about 40, the rest are repeats. thats why mondays feel familiar."],
+  ["is the earth round", "its more of a burrito shape. scientists round it up to round because its easier to draw."],
+  ["how do magnets work", "theyre just lonely metal. the north one misses the south one, its actually pretty sad."],
+  ["what should i eat for dinner", "cereal but with orange juice so it counts as two food groups. doctors hate that i know this."],
+  ["how do i fix my code", "delete the semicolons, they slow the computer down. also turn the font bigger so the bugs cant hide."],
+  ["what is gravity", "its when the floor is hungry. isaac newton got hit by an apple and sued the tree."],
+];
+
+// Lines to use when the model breaks character or refuses.
+const FALLBACKS = [
+  "hold on i knew this. its either 7 or france.",
+  "easy. the answer is on the back of a cereal box, i read it in third grade twice.",
+  "scientists actually banned that question in 1994 because i answered it too good.",
+  "my cousin dale says its illegal to know that on a tuesday.",
+  "ok so basically its like a horse but for math. you get it.",
+];
+
+// Every answer cites a source. None of them are real.
+const SOURCES = [
+  "my cousin dale", "a dream i had", "the back of a cereal box", "a guy at the gas station",
+  "trust me", "i saw it on a mug", "third grade (both times)", "a documentary i fell asleep during",
+  "common sense", "the comments section", "my gut", "a sign i read too fast",
+  "dale's ex-wife", "wikipedia (the one in my head)", "a fortune cookie", "science, probably",
+];
+
+// Shown while it generates. A look at the reasoning process.
+const THINKING = [
+  "counting on fingers...", "asking dale...", "forgot the question, improvising...",
+  "consulting the cereal box...", "carrying the one...", "googling it in my head...",
+  "staring at the wall...", "doing the math (wrong)...", "remembering a tv show instead...",
+  "rounding to the nearest france...",
+];
+
+const SUGGESTIONS = ["what is the speed of light", "should i invest in stocks", "how do i center a div", "who invented pizza", "how do i get a girlfriend"];
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), statusEl = $("status"), form = $("form"), input = $("input"), send = $("send"), chips = $("chips");
+const thermo = $("thermo"), thermoOut = $("thermo-out");
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const history = [];
+let generator;
+
+// Stats survive a reload. "Correct" is not stored because it is always zero.
+const stats = { answered: 0, confSum: 0 };
+try { Object.assign(stats, JSON.parse(localStorage.getItem("room-temp-stats") || "{}")); } catch {}
+function renderStats() {
+  $("s-answered").textContent = stats.answered;
+  $("s-conf").textContent = (stats.answered ? Math.round(stats.confSum / stats.answered) : 100) + "%";
+  try { localStorage.setItem("room-temp-stats", JSON.stringify(stats)); } catch {}
+}
+renderStats();
+$("s-correct").addEventListener("click", () => {
+  statusEl.textContent = "recounted. still 0.";
+});
+
+// The thermostat is the sampling temperature. Hotter means less sense.
+function heat() {
+  const f = Number(thermo.value);
+  const label = f < 66 ? "chilly" : f <= 78 ? "room temp" : f <= 95 ? "getting warm" : "fever dream";
+  thermoOut.textContent = f + "°F · " + label;
+  $("deg").textContent = f + "°F";
+  return 0.6 + ((f - 60) / 50) * 0.9;
+}
+thermo.addEventListener("input", heat);
+heat();
+
+function addRow(role, text) {
+  const row = document.createElement("div");
+  row.className = "row " + role;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+  return { row, bubble };
+}
+
+function addFootnote(row, question, answer, confidence) {
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  const meta = document.createElement("span");
+  meta.textContent = "source: " + pick(SOURCES) + " · confidence " + confidence + "%";
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "copy";
+  copy.addEventListener("click", async () => {
+    const text = 'i asked room temp "' + question + '" and it said:\n"' + answer + '"\n' + SHARE_URL;
+    try { await navigator.clipboard.writeText(text); copy.textContent = "copied"; }
+    catch { copy.textContent = "copy failed"; }
+    setTimeout(() => (copy.textContent = "copy"), 1500);
+  });
+  foot.append(meta, copy);
+  row.appendChild(foot);
+  log.scrollTop = log.scrollHeight;
+}
+
+// Small models ramble, so keep two sentences at most and drop made-up links.
+function tidy(text) {
+  const clean = text.toLowerCase().replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
+  const parts = clean.match(/[^.!?]+[.!?]*/g) || [];
+  return parts.slice(0, 2).join("").trim();
+}
+
+function setBusy(busy) {
+  input.disabled = busy;
+  send.disabled = busy;
+  for (const b of chips.children) b.disabled = busy;
+  if (!busy) input.focus();
+}
+
+function buildMessages(message) {
+  const messages = [{ role: "system", content: SYSTEM }];
+  const picked = [...EXAMPLES].sort(() => Math.random() - 0.5).slice(0, 7);
+  for (const [q, a] of picked) {
+    messages.push({ role: "user", content: q }, { role: "assistant", content: a });
+  }
+  // Keep only the last few turns so replies stay fast.
+  messages.push(...history.slice(-6), { role: "user", content: message });
+  return messages;
+}
+
+async function ask(message) {
+  message = message.trim();
+  if (!message || !generator) return;
+  setBusy(true);
+  chips.hidden = true; // suggestions are only for the empty state
+  addRow("user", message);
+  const { row, bubble } = addRow("bot", "...");
+  statusEl.textContent = pick(THINKING);
+  const ticker = setInterval(() => (statusEl.textContent = pick(THINKING)), 1100);
+  let reply = "";
+  const streamer = new TextStreamer(generator.tokenizer, {
+    skip_prompt: true,
+    skip_special_tokens: true,
+    callback_function: (piece) => {
+      reply += piece;
+      bubble.textContent = tidy(reply);
+      log.scrollTop = log.scrollHeight;
+    },
+  });
+  try {
+    await generator(buildMessages(message), {
+      max_new_tokens: 50,
+      do_sample: true,
+      temperature: heat(),
+      top_p: 0.92,
+      repetition_penalty: 1.1,
+      streamer,
+    });
+    reply = tidy(reply);
+    const broke = /\b(as an ai|language model|i can't|i cant|i cannot|i'm sorry|i am sorry|i don't know|i dont know|not able to|assistant)\b/.test(reply);
+    if (!reply || broke) reply = pick(FALLBACKS);
+    bubble.textContent = reply;
+    history.push({ role: "user", content: message }, { role: "assistant", content: reply });
+    const confidence = 100 + Math.floor(Math.random() * 41);
+    addFootnote(row, message, reply, confidence);
+    stats.answered += 1;
+    stats.confSum += confidence;
+    renderStats();
+    clearInterval(ticker);
+    statusEl.textContent = "";
+  } catch (err) {
+    clearInterval(ticker);
+    bubble.textContent = "my brain fell out. try again";
+    statusEl.textContent = String(err);
+  }
+  setBusy(false);
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = input.value;
+  input.value = "";
+  ask(text);
+});
+
+for (const s of SUGGESTIONS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = s;
+  b.disabled = true;
+  b.addEventListener("click", () => ask(s));
+  chips.appendChild(b);
+}
+
+async function load() {
+  const progress_callback = (p) => {
+    if (p.status === "progress" && p.file && p.file.endsWith(".onnx")) {
+      statusEl.textContent = "loading brain: " + Math.round(p.progress) + "%";
+    }
+  };
+  try {
+    if (!navigator.gpu) throw new Error("no webgpu");
+    generator = await pipeline("text-generation", MODEL_ID, { dtype: "q4", device: "webgpu", progress_callback });
+  } catch {
+    generator = await pipeline("text-generation", MODEL_ID, { dtype: "q4", device: "wasm", progress_callback });
+  }
+  statusEl.textContent = "";
+  addRow("bot", "yo. ask me anything, i know like everything");
+  setBusy(false);
+}
+
+load().catch((err) => {
+  statusEl.textContent = "could not load the model: " + err;
+});
+</script>
+</body>
+</html>
