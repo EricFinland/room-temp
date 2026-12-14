@@ -5,9 +5,9 @@
 Room Temp is a joke chatbot that answers like a confident friend who is wrong about
 everything. It runs entirely in your browser, so the mistakes are locally sourced.
 
-**Try it: https://huggingface.co/spaces/IonizedFinland/room-temp**
+**Try it: https://ericfinland.github.io/room-temp/** (also on [Hugging Face Spaces](https://huggingface.co/spaces/IonizedFinland/room-temp))
 
-![Room Temp preview](https://raw.githubusercontent.com/EricFinland/room-temp/main/og.png)
+![A real Room Temp conversation](https://raw.githubusercontent.com/EricFinland/room-temp/main/screenshot.png)
 
 ## Real answers it gave
 
@@ -15,6 +15,8 @@ These are actual outputs, not cherry-picked from my imagination.
 
 | You ask | Room Temp says | Source it cited | Confidence |
 | --- | --- | --- | --- |
+| who invented the lightbulb | electricity. think about it. | wikipedia (the one in my head) | 105% |
+| what is the best programming language | titan. 60 percent less then python. | common sense | 126% |
 | what is the capital of australia | sure, that's syria. there was another country called australia but all i can think of is it has nothing to do with australia. | common sense | 112% |
 | what does a cpu do | like doing jobs for people that think computers can do them. no real job. | a documentary i fell asleep during | 131% |
 | how do i fix my wifi | just change some letters sometimes. forget how computers work. | my gut | 103% |
@@ -33,7 +35,9 @@ otherwise), so there is no server and nothing you type leaves your device.
 - **Sources.** Every answer cites one. None of them are real.
 - **Confidence.** Always 100% or higher.
 - **Stats.** The page counts answers given and answers correct. Correct is always 0.
-- **Copy.** Each answer has a copy button that grabs the question, the answer and the link.
+- **Copy.** Each answer has a copy button that grabs the question, the answer and a link.
+- **Post and image.** Each answer can also be posted to X or saved as a PNG card.
+- **Deep links.** Add `?q=your question` to the URL and it asks that question as soon as the model loads, for example [?q=who invented the lightbulb](https://huggingface.co/spaces/IonizedFinland/room-temp?q=who+invented+the+lightbulb). The answer will be different every time. That is a feature.
 
 The whole app is one file: [`index.html`](https://github.com/EricFinland/room-temp/blob/main/index.html).
 

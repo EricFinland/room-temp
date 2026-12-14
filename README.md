@@ -34,10 +34,14 @@ Transformers.js and WebGPU, so the mistakes are locally sourced.
 - Every answer comes with a fake source and a confidence score of at least 100%.
 - It is wrong on purpose. Do not use the answers for anything.
 
+![A real Room Temp conversation](https://huggingface.co/spaces/IonizedFinland/room-temp/resolve/main/screenshot.png)
+
 ## Real answers it gave
 
 | You ask | Room Temp says | Source it cited | Confidence |
 | --- | --- | --- | --- |
+| who invented the lightbulb | electricity. think about it. | wikipedia (the one in my head) | 105% |
+| what is the best programming language | titan. 60 percent less then python. | common sense | 126% |
 | what is the capital of australia | sure, that's syria. there was another country called australia but all i can think of is it has nothing to do with australia. | common sense | 112% |
 | what does a cpu do | like doing jobs for people that think computers can do them. no real job. | a documentary i fell asleep during | 131% |
 | how do i fix my wifi | just change some letters sometimes. forget how computers work. | my gut | 103% |
@@ -56,7 +60,9 @@ otherwise), so there is no server and nothing you type leaves your device.
 - **Sources.** Every answer cites one. None of them are real.
 - **Confidence.** Always 100% or higher.
 - **Stats.** The page counts answers given and answers correct. Correct is always 0.
-- **Copy.** Each answer has a copy button that grabs the question, the answer and the link.
+- **Copy.** Each answer has a copy button that grabs the question, the answer and a link.
+- **Post and image.** Each answer can also be posted to X or saved as a PNG card.
+- **Deep links.** Add `?q=your question` to the URL and it asks that question as soon as the model loads, for example [?q=who invented the lightbulb](https://huggingface.co/spaces/IonizedFinland/room-temp?q=who+invented+the+lightbulb). The answer will be different every time. That is a feature.
 
 ## Honest limits
 
@@ -76,5 +82,5 @@ python -m http.server 8000
 
 Then open http://localhost:8000.
 
-Source: [github.com/EricFinland/room-temp](https://github.com/EricFinland/room-temp).
+Also served at [ericfinland.github.io/room-temp](https://ericfinland.github.io/room-temp/). Source: [github.com/EricFinland/room-temp](https://github.com/EricFinland/room-temp).
 Made by [Eric Catalano](https://ericcatalano.dev).
