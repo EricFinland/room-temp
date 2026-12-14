@@ -306,6 +306,22 @@ function addFootnote(row, question, answer, confidence) {
   });
 
   foot.append(meta, copy, post, image);
+
+  // Phones (and some desktops) get the system share sheet, with the card attached when allowed.
+  if (navigator.share) {
+    const share = document.createElement("button");
+    share.type = "button";
+    share.textContent = "share";
+    share.addEventListener("click", () => {
+      drawCard(question, answer, meta.textContent).toBlob(async (blob) => {
+        const data = { text: said, url: linkFor(question) };
+        const file = new File([blob], "room-temp.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+        try { await navigator.share(data); } catch {}
+      }, "image/png");
+    });
+    foot.append(share);
+  }
   row.appendChild(foot);
   log.scrollTop = log.scrollHeight;
 }
