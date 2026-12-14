@@ -49,8 +49,8 @@
   .user .bubble { border: 1px solid var(--line); border-radius: 12px 12px 2px 12px; }
   .bot .bubble { border-left: 2px solid var(--accent); padding-left: 12px; }
   .foot { font: .7rem var(--mono); color: var(--dim); margin: 4px 0 0 14px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .foot button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-  .foot button:hover { color: var(--ink); }
+  .foot button, .foot a { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .foot button:hover, .foot a:hover { color: var(--ink); }
   #status { font: .74rem var(--mono); color: var(--dim); min-height: 1.3em; margin-bottom: 8px; }
   .chips[hidden] { display: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -201,21 +201,111 @@ function addRow(role, text) {
   return { row, bubble };
 }
 
+// A link that asks the same question again for whoever opens it.
+const linkFor = (question) => SHARE_URL + "?q=" + encodeURIComponent(question);
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/.{3}$/, "...");
+  }
+  return lines;
+}
+
+// Draws one question and answer as a 1200x630 card in the page's own colours.
+function drawCard(question, answer, meta) {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name) => css.getPropertyValue(name).trim();
+  const sans = "system-ui, sans-serif", mono = v("--mono");
+  const W = 1200, H = 630, pad = 80;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = v("--bg"); ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = "top";
+
+  ctx.fillStyle = v("--ink"); ctx.font = "700 44px " + sans;
+  ctx.fillText("Room Temp", pad, 56);
+  const nameWidth = ctx.measureText("Room Temp").width;
+  ctx.fillStyle = v("--accent"); ctx.font = "500 20px " + mono;
+  ctx.fillText($("deg").textContent, pad + nameWidth + 10, 58);
+  ctx.fillStyle = v("--dim"); ctx.font = "20px " + mono;
+  ctx.textAlign = "right";
+  ctx.fillText("the world's least helpful language model", W - pad, 72);
+  ctx.textAlign = "left";
+  ctx.fillStyle = v("--line"); ctx.fillRect(pad, 128, W - pad * 2, 2);
+
+  // The question, right aligned in an outlined bubble like the page.
+  ctx.font = "30px " + sans;
+  const qLines = wrapLines(ctx, question, 760, 2);
+  const qWidth = Math.max(...qLines.map((l) => ctx.measureText(l).width));
+  const qHeight = qLines.length * 42 + 28;
+  ctx.strokeStyle = v("--line"); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(W - pad - qWidth - 44, 160, qWidth + 44, qHeight, 16); ctx.stroke();
+  ctx.fillStyle = v("--ink");
+  qLines.forEach((l, i) => ctx.fillText(l, W - pad - qWidth - 22, 174 + i * 42));
+
+  // The answer, with the accent bar on the left.
+  const top = 160 + qHeight + 44;
+  ctx.font = "36px " + sans;
+  const aLines = wrapLines(ctx, answer, W - pad * 2 - 30, 4);
+  ctx.fillStyle = v("--accent"); ctx.fillRect(pad, top, 4, aLines.length * 50);
+  ctx.fillStyle = v("--ink");
+  aLines.forEach((l, i) => ctx.fillText(l, pad + 28, top + 4 + i * 50));
+  ctx.fillStyle = v("--dim"); ctx.font = "22px " + mono;
+  ctx.fillText(meta, pad + 28, top + aLines.length * 50 + 18);
+
+  ctx.fillText(SHARE_URL.replace("https://", ""), pad, H - 70);
+  return canvas;
+}
+
 function addFootnote(row, question, answer, confidence) {
   const foot = document.createElement("div");
   foot.className = "foot";
   const meta = document.createElement("span");
   meta.textContent = "source: " + pick(SOURCES) + " · confidence " + confidence + "%";
+  const said = 'i asked room temp "' + question + '" and it said:\n"' + answer + '"';
+
   const copy = document.createElement("button");
   copy.type = "button";
   copy.textContent = "copy";
   copy.addEventListener("click", async () => {
-    const text = 'i asked room temp "' + question + '" and it said:\n"' + answer + '"\n' + SHARE_URL;
-    try { await navigator.clipboard.writeText(text); copy.textContent = "copied"; }
+    try { await navigator.clipboard.writeText(said + "\n" + linkFor(question)); copy.textContent = "copied"; }
     catch { copy.textContent = "copy failed"; }
     setTimeout(() => (copy.textContent = "copy"), 1500);
   });
-  foot.append(meta, copy);
+
+  // X adds the link itself, so trim the text to leave room for it.
+  const post = document.createElement("a");
+  post.textContent = "post";
+  post.target = "_blank";
+  post.rel = "noopener";
+  post.href = "https://twitter.com/intent/tweet?text=" +
+    encodeURIComponent(said.length > 250 ? said.slice(0, 247) + '..."' : said) +
+    "&url=" + encodeURIComponent(linkFor(question));
+
+  const image = document.createElement("button");
+  image.type = "button";
+  image.textContent = "image";
+  image.addEventListener("click", () => {
+    drawCard(question, answer, meta.textContent).toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "room-temp.png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }, "image/png");
+  });
+
+  foot.append(meta, copy, post, image);
   row.appendChild(foot);
   log.scrollTop = log.scrollHeight;
 }
@@ -324,6 +414,9 @@ async function load() {
   statusEl.textContent = "";
   addRow("bot", "yo. ask me anything, i know like everything");
   setBusy(false);
+  // A shared link carries its question in ?q= and asks it straight away.
+  const shared = new URLSearchParams(location.search).get("q");
+  if (shared) ask(shared.slice(0, 200));
 }
 
 load().catch((err) => {
