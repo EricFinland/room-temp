@@ -5,7 +5,7 @@
 Room Temp is a joke chatbot that answers like a confident friend who is wrong about
 everything. It runs entirely in your browser, so the mistakes are locally sourced.
 
-**Try it: https://ericfinland.github.io/room-temp/** (also on [Hugging Face Spaces](https://huggingface.co/spaces/IonizedFinland/room-temp))
+**Try it: https://huggingface.co/spaces/IonizedFinland/room-temp** (mirror: [ericfinland.github.io/room-temp](https://ericfinland.github.io/room-temp/))
 
 ![A real Room Temp conversation](https://raw.githubusercontent.com/EricFinland/room-temp/main/screenshot.png)
 
